@@ -9,13 +9,15 @@ const libKeys = require('hyper-cmd-lib-keys')
 const goodbye = require('graceful-goodbye')
 const connPiper = libNet.connPiper
 
-const helpMsg = 'Usage:\nhypertele -p port_listen -u unix_socket ?--address service_address ?-c conf.json ?-i identity.json ?-s peer_key ?--private'
+const helpMsg =
+  'Usage:\nhypertele -p port_listen -u unix_socket ?--address service_address ?-c conf.json ?-i identity.json ?-s peer_key ?--private'
 
 if (argv.help) {
   console.log(helpMsg)
   process.exit(-1)
 }
 
+// lunte-disable-next-line eqeqeq
 if (!argv.u && argv.p == null) {
   console.error('Error: proxy port invalid')
   process.exit(-1)
@@ -41,9 +43,15 @@ if (argv.i) {
   keyPair = libKeys.parseKeyPair(keyPair)
 }
 
+// lunte-disable-next-line eqeqeq
 conf.private = argv.private != null
 if (conf.private) {
-  if (keyPair != null) throw new Error('The --private flag is not compatible with the -i(dentity) flag, since the identity is derived from the peer key')
+  // lunte-disable-next-line eqeqeq
+  if (keyPair != null) {
+    throw new Error(
+      'The --private flag is not compatible with the -i(dentity) flag, since the identity is derived from the peer key'
+    )
+  }
   const seed = argv.s
   keyPair = HyperDHT.keyPair(b4a.from(seed, 'hex'))
 }
@@ -55,9 +63,7 @@ if (argv.bootstrap) {
 }
 
 if (argv.s) {
-  conf.peer = conf.private
-    ? keyPair.publicKey
-    : libUtils.resolveHostToKey([], argv.s)
+  conf.peer = conf.private ? keyPair.publicKey : libUtils.resolveHostToKey([], argv.s)
 }
 
 if (argv.c) {
@@ -88,11 +94,16 @@ const dht = new HyperDHT({
   connectionKeepAlive: conf.keepAlive
 })
 
-const proxy = net.createServer({ allowHalfOpen: true }, c => {
-  return connPiper(c, () => {
-    const stream = dht.connect(Buffer.from(peer, 'hex'), { reusableSocket: true })
-    return stream
-  }, { compress: conf.compress }, stats)
+const proxy = net.createServer({ allowHalfOpen: true }, (c) => {
+  return connPiper(
+    c,
+    () => {
+      const stream = dht.connect(Buffer.from(peer, 'hex'), { reusableSocket: true })
+      return stream
+    },
+    { compress: conf.compress },
+    stats
+  )
 })
 
 if (debug) {
