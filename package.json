@@ -28,9 +28,13 @@
   "homepage": "https://github.com/bitfinexcom/hypertele",
   "devDependencies": {
     "brittle": "3.13.1",
-    "standard": "17.1.2"
+    "lunte": "^1.8.7",
+    "prettier": "^3.8.3",
+    "prettier-config-holepunch": "^2.0.0"
   },
   "scripts": {
-    "test": "standard && brittle test/end-to-end-tests.js"
+    "test": "npm run format:check && lunte && brittle test/end-to-end-tests.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   }
 }

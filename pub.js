@@ -59,10 +59,10 @@ const stats = { cid: 0 }
 const clients = {}
 
 const local = net.createServer((socket) => {
-  socket.on('data', d => {
+  socket.on('data', (d) => {
     const cids = Object.keys(clients)
 
-    cids.forEach(cid => {
+    cids.forEach((cid) => {
       const c = clients[cid]
       c.send(d)
     })
@@ -71,29 +71,36 @@ const local = net.createServer((socket) => {
 
 local.listen(+argv.l, '0.0.0.0')
 
-const server = dht.createServer({
-  firewall: (remotePublicKey, remoteHandshakePayload) => {
-    if (conf.allow && !libKeys.checkAllowList(conf.allow, remotePublicKey)) {
-      return true
-    }
+const server = dht.createServer(
+  {
+    firewall: (remotePublicKey, remoteHandshakePayload) => {
+      if (conf.allow && !libKeys.checkAllowList(conf.allow, remotePublicKey)) {
+        return true
+      }
 
-    return false
-  },
-  reusableSocket: true
-}, c => {
-  const cid = stats.cid++
-
-  const ops = connRemoteCtrl(c, {
-    onDestroy: () => {
-      delete clients[cid]
+      return false
     },
-    debug,
-    isServer: true,
-    compress: conf.compress
-  }, stats)
+    reusableSocket: true
+  },
+  (c) => {
+    const cid = stats.cid++
 
-  clients[cid] = ops
-})
+    const ops = connRemoteCtrl(
+      c,
+      {
+        onDestroy: () => {
+          delete clients[cid]
+        },
+        debug,
+        isServer: true,
+        compress: conf.compress
+      },
+      stats
+    )
+
+    clients[cid] = ops
+  }
+)
 
 server.listen(keyPair).then(() => {
   console.log('hypertele:', keyPair.publicKey.toString('hex'))
@@ -106,7 +113,7 @@ if (debug) {
 }
 
 goodbye(async () => {
-  await new Promise(resolve => {
+  await new Promise((resolve) => {
     local.close(resolve)
   })
   await dht.destroy()

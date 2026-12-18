@@ -3,6 +3,7 @@
 A swiss-knife proxy powered by [HyperDHT](https://github.com/holepunchto/hyperdht)!
 
 ## Installation
+
 ```
 npm install -g hypertele // hyperdht server proxy
 npm install -g hyper-cmd-utils // keygen utils
@@ -17,6 +18,7 @@ hypertele-server --help
 ```
 
 **Create a JSON config file for your server**
+
 ```
 {
   "seed": "SEED",
@@ -47,7 +49,6 @@ hypertele-server -l 22 --seed XXX
 
 Note: the command will print out the pubkey
 
-
 ## Pub
 
 Pub server
@@ -57,6 +58,7 @@ hypertele-pub --help
 ```
 
 **Create a JSON config file for your server**
+
 ```
 {
   "seed": "SEED",
@@ -85,7 +87,6 @@ hypertele-pub -l 5555 --seed XXX
 
 Note: the command will print out the pubkey
 
-
 ## Client
 
 ```sh
@@ -93,6 +94,7 @@ hypertele --help
 ```
 
 **Create a JSON config file for your client**
+
 ```
 {
   "peer": "SERVER_PEER_KEY"

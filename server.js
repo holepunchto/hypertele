@@ -9,7 +9,8 @@ const libKeys = require('hyper-cmd-lib-keys')
 const goodbye = require('graceful-goodbye')
 const connPiper = libNet.connPiper
 
-const helpMsg = 'Usage:\nhypertele-server -l service_port -u unix_socket ?--address service_address ?-c conf.json ?--seed seed ?--cert-skip ?--private'
+const helpMsg =
+  'Usage:\nhypertele-server -l service_port -u unix_socket ?--address service_address ?-c conf.json ?--seed seed ?--cert-skip ?--private'
 
 if (argv.help) {
   console.log(helpMsg)
@@ -56,7 +57,11 @@ if (conf.allow) {
 
 conf.private = false
 if (argv.private) {
-  if (conf.allow) throw new Error('--private flag is not compatible with an allow list, as the private key derived from the seed is the capability')
+  if (conf.allow) {
+    throw new Error(
+      '--private flag is not compatible with an allow list, as the private key derived from the seed is the capability'
+    )
+  }
   conf.private = true
 }
 
@@ -95,22 +100,30 @@ const allowListFirewall = (remotePublicKey, remoteHandshakePayload) => {
 
 const firewall = conf.private ? privateFirewall : allowListFirewall
 
-const server = dht.createServer({
-  firewall,
-  reusableSocket: true
-}, c => {
-  connPiper(c, () => {
-    return net.connect(
-      argv.u
-        ? { path: argv.u }
-        : { port: +argv.l, host: destIp, allowHalfOpen: true }
+const server = dht.createServer(
+  {
+    firewall,
+    reusableSocket: true
+  },
+  (c) => {
+    connPiper(
+      c,
+      () => {
+        return net.connect(
+          argv.u ? { path: argv.u } : { port: +argv.l, host: destIp, allowHalfOpen: true }
+        )
+      },
+      { debug, isServer: true, compress: conf.compress },
+      stats
     )
-  }, { debug, isServer: true, compress: conf.compress }, stats)
-})
+  }
+)
 
 server.listen(keyPair).then(() => {
   if (conf.private) {
-    console.log(`hypertele (private): connect with seed ${b4a.toString(seed, 'hex')} (listening on ${b4a.toString(keyPair.publicKey, 'hex')})`)
+    console.log(
+      `hypertele (private): connect with seed ${b4a.toString(seed, 'hex')} (listening on ${b4a.toString(keyPair.publicKey, 'hex')})`
+    )
   } else {
     console.log('hypertele:', keyPair.publicKey.toString('hex'))
   }
