@@ -11,7 +11,7 @@ const MAIN_DIR = path.dirname(__dirname)
 const SERVER_EXECUTABLE = path.join(MAIN_DIR, 'server.js')
 const CLIENT_EXECUTABLE = path.join(MAIN_DIR, 'client.js')
 
-test('Can proxy in private mode', async t => {
+test('Can proxy in private mode', async (t) => {
   const { bootstrap } = await createTestnet(3, t.teardown)
   const portToProxy = await setupDummyServer(t.teardown)
   const seed = 'a'.repeat(64)
@@ -23,7 +23,7 @@ test('Can proxy in private mode', async t => {
   t.is(res.data, 'You got served', 'Proxy works')
 })
 
-test('Cannot access private-mode server with public key', async t => {
+test('Cannot access private-mode server with public key', async (t) => {
   const { bootstrap } = await createTestnet(3, t.teardown)
   const portToProxy = await setupDummyServer(t.teardown)
   const seed = 'a'.repeat(64)
@@ -37,7 +37,7 @@ test('Cannot access private-mode server with public key', async t => {
   await t.exception(async () => await request(clientPort, { msTimeout: 1000 }), /Request timeout/)
 })
 
-test('Can proxy in non-private mode', async t => {
+test('Can proxy in non-private mode', async (t) => {
   const { bootstrap } = await createTestnet(3, t.teardown)
   const portToProxy = await setupDummyServer(t.teardown)
   const seed = 'a'.repeat(64)
@@ -51,8 +51,8 @@ test('Can proxy in non-private mode', async t => {
   t.is(res.data, 'You got served', 'Proxy works')
 })
 
-async function setupDummyServer (teardown) {
-  const server = http.createServer(async (req, res) => {
+async function setupDummyServer(teardown) {
+  const server = http.createServer((req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8')
     res.end('You got served')
   })
@@ -63,7 +63,7 @@ async function setupDummyServer (teardown) {
   return server.address().port
 }
 
-async function setupHyperteleServer (portToProxy, seed, bootstrap, t, { isPrivate = false } = {}) {
+async function setupHyperteleServer(portToProxy, seed, bootstrap, t, { isPrivate = false } = {}) {
   const args = [
     SERVER_EXECUTABLE,
     '-l',
@@ -83,7 +83,7 @@ async function setupHyperteleServer (portToProxy, seed, bootstrap, t, { isPrivat
     t.fail('Failed to setup hypertele server')
   })
 
-  await new Promise(resolve => {
+  await new Promise((resolve) => {
     setupServer.stdout.on('data', (data) => {
       if (data.includes('hypertele')) {
         resolve()
@@ -92,7 +92,7 @@ async function setupHyperteleServer (portToProxy, seed, bootstrap, t, { isPrivat
   })
 }
 
-async function setupHyperteleClient (seed, bootstrap, t, { isPrivate = false } = {}) {
+async function setupHyperteleClient(seed, bootstrap, t, { isPrivate = false } = {}) {
   const args = [
     CLIENT_EXECUTABLE,
     '-p',
@@ -112,7 +112,7 @@ async function setupHyperteleClient (seed, bootstrap, t, { isPrivate = false } =
     t.fail('Failed to setup hypertele client')
   })
 
-  const clientPort = await new Promise(resolve => {
+  const clientPort = await new Promise((resolve) => {
     setupClient.stdout.on('data', (data) => {
       const msg = data.toString()
       if (msg.includes('Server ready')) {
@@ -125,7 +125,7 @@ async function setupHyperteleClient (seed, bootstrap, t, { isPrivate = false } =
   return clientPort
 }
 
-async function request (port, { msTimeout = 5000 } = {}) {
+function request(port, { msTimeout = 5000 } = {}) {
   const link = `http://127.0.0.1:${port}`
 
   return new Promise((resolve, reject) => {
@@ -135,12 +135,10 @@ async function request (port, { msTimeout = 5000 } = {}) {
       }
     })
 
-    req.setTimeout(msTimeout,
-      () => {
-        reject(new Error('Request timeout'))
-        req.destroy()
-      }
-    )
+    req.setTimeout(msTimeout, () => {
+      reject(new Error('Request timeout'))
+      req.destroy()
+    })
 
     req.on('error', reject)
     req.on('response', function (res) {
