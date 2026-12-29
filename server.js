@@ -121,8 +121,11 @@ const server = dht.createServer(
 
 server.listen(keyPair).then(() => {
   if (conf.private) {
+    const seedHex = b4a.toString(seed, 'hex')
+    const masked = `${seedHex.slice(0, 4)}***${seedHex.slice(-4)}`
+
     console.log(
-      `hypertele (private): connect with seed ${b4a.toString(seed, 'hex')} (listening on ${b4a.toString(keyPair.publicKey, 'hex')})`
+      `hypertele (private): connect with seed ${masked} (listening on ${b4a.toString(keyPair.publicKey, 'hex')})`
     )
   } else {
     console.log('hypertele:', keyPair.publicKey.toString('hex'))
